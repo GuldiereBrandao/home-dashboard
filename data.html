@@ -46,13 +46,18 @@
 
 <h1>Firebase Test</h1>
 
+<input id="title" placeholder="Task">
+
+<input id="category" placeholder="Category">
+
 <input
-    id="title"
-    placeholder="Goal title">
+    id="dueDate"
+    type="date">
 
 <button onclick="saveGoal()">
-    Save Goal
+Save Task
 </button>
+
 
 <h2>Saved Goals</h2>
 
@@ -97,9 +102,12 @@ window.saveGoal = async function(){
     await addDoc(
         collection(db,"goals"),
         {
-            title:title,
-            created:new Date()
-        }
+        title:title,
+        category:document.getElementById('category').value,
+        dueDate:document.getElementById('dueDate').value,
+        completed:false,
+        created:new Date()
+    }
     );
 
     document.getElementById('title').value='';
@@ -123,7 +131,15 @@ async function loadGoals(){
 
         records.innerHTML += `
             <div class="record">
-                ${doc.data().title}
+                <strong>${doc.data().title}</strong>
+
+                <br>
+                
+                ${doc.data().category}
+                
+                <br>
+                
+                📅 ${doc.data().dueDate}
             </div>
         `;
     });

@@ -1,67 +1,132 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>Dashboard Data</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
+<title>Brando Task Manager</title>
 
-        body{
-            font-family:Arial,sans-serif;
-            max-width:800px;
-            margin:auto;
-            padding:30px;
-            background:#111827;
-            color:white;
-        }
+<style>
 
-        input{
-            width:100%;
-            padding:12px;
-            margin-bottom:10px;
-            border-radius:8px;
-            border:none;
-        }
-
-        button{
-            padding:12px 20px;
-            border:none;
-            border-radius:8px;
-            cursor:pointer;
-            background:#2563eb;
-            color:white;
-        }
-
-        .record{
-            background:#1f2937;
-            padding:15px;
-            margin-top:10px;
-            border-radius:10px;
-        }
-        .completed{
-    opacity:0.5;
+body{
+    font-family:Arial,sans-serif;
+    max-width:900px;
+    margin:auto;
+    padding:30px;
+    background:#111827;
+    color:white;
 }
-    </style>
+
+h1{
+    text-align:center;
+}
+
+.form{
+    background:#1f2937;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:25px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:8px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    color:white;
+}
+
+.save-btn{
+    background:#2563eb;
+}
+
+.delete-btn{
+    background:#dc2626;
+}
+
+.record{
+    background:#1f2937;
+    padding:18px;
+    margin-top:12px;
+    border-radius:12px;
+}
+
+.completed{
+    opacity:0.50;
+}
+
+.task-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.task-title{
+    font-size:20px;
+    font-weight:bold;
+}
+
+.category{
+    color:#60a5fa;
+    margin-top:5px;
+}
+
+.due-date{
+    margin-top:5px;
+    color:#d1d5db;
+}
+
+.stats{
+    margin-bottom:20px;
+    font-size:18px;
+    color:#9ca3af;
+}
+
+</style>
+
 </head>
 
 <body>
 
-<h1>Firebase Test</h1>
+<h1>📋 Brando Task Manager</h1>
 
-<input id="title" placeholder="Task">
+<div class="form">
 
-<input id="category" placeholder="Category">
+    <input
+        id="title"
+        placeholder="Task title">
 
-<input
-    id="dueDate"
-    type="date">
+    <input
+        id="category"
+        placeholder="Category">
 
-<button onclick="saveGoal()">
-Save Task
-</button>
+    <input
+        id="dueDate"
+        type="date">
 
+    <button
+        class="save-btn"
+        onclick="saveGoal()">
 
-<h2>Saved Goals</h2>
+        Save Task
+
+    </button>
+
+</div>
+
+<div class="stats" id="stats">
+    Loading...
+</div>
 
 <div id="records"></div>
 
@@ -76,8 +141,10 @@ import {
     addDoc,
     getDocs,
     deleteDoc,
+    updateDoc,
     doc,
-    updateDoc
+    query,
+    orderBy
 }
 from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
@@ -92,108 +159,182 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
 const db = getFirestore(app);
 
 window.saveGoal = async function(){
 
-    const title =
-        document.getElementById('title').value;
+    try{
 
-    if(!title){
+        const title =
+            document.getElementById("title").value.trim();
+
+        const category =
+            document.getElementById("category").value.trim();
+
+        const dueDate =
+            document.getElementById("dueDate").value;
+
+        if(!title){
+
+            alert("Please enter a task title");
+
+            return;
+        }
+
+        await addDoc(
+            collection(db,"goals"),
+            {
+                title,
+                category,
+                dueDate,
+                completed:false,
+                created:Date.now()
+            }
+        );
+
+        document.getElementById("title").value = "";
+        document.getElementById("category").value = "";
+        document.getElementById("dueDate").value = "";
+
+        loadGoals();
+
+    }catch(error){
+
+        console.error(error);
+
+        alert("Error saving task");
+    }
+};
+
+window.deleteGoal = async function(id){
+
+    if(!confirm("Delete this task?")){
         return;
     }
 
-    await addDoc(
-        collection(db,"goals"),
-        {
-        title:title,
-        category:document.getElementById('category').value,
-        dueDate:document.getElementById('dueDate').value,
-        completed:false,
-        created:new Date()
-    }
+    await deleteDoc(
+        doc(db,"goals",id)
     );
 
-    document.getElementById('title').value='';
+    loadGoals();
+};
+
+window.toggleComplete = async function(id,currentStatus){
+
+    await updateDoc(
+        doc(db,"goals",id),
+        {
+            completed:!currentStatus
+        }
+    );
 
     loadGoals();
 };
 
 async function loadGoals(){
 
-    const records =
-        document.getElementById('records');
+    try{
 
-    records.innerHTML='';
+        const records =
+            document.getElementById("records");
 
-    const snapshot =
-        await getDocs(
-            collection(db,"goals")
+        records.innerHTML = "";
+
+        let total = 0;
+        let completedCount = 0;
+
+        const q =
+            query(
+                collection(db,"goals")
+            );
+
+        const snapshot =
+            await getDocs(q);
+
+        const goals = [];
+
+        snapshot.forEach(docSnap => {
+
+            goals.push({
+                id:docSnap.id,
+                ...docSnap.data()
+            });
+
+        });
+
+        goals.sort(
+            (a,b)=>
+            (b.created || 0) -
+            (a.created || 0)
         );
 
-    snapshot.forEach(doc=>{
+        goals.forEach(goal=>{
 
-        const goal = doc.data();
+            total++;
 
-records.innerHTML += `
-<div class="record ${goal.completed ? 'completed' : ''}">
+            if(goal.completed){
+                completedCount++;
+            }
 
-    <input
-        type="checkbox"
-        ${goal.completed ? "checked" : ""}
-        onchange="
-        toggleComplete(
-            '${doc.id}',
-            ${goal.completed}
-        )">
+            records.innerHTML += `
+            <div class="record ${goal.completed ? 'completed' : ''}">
 
-    <strong>
-        ${goal.title}
-    </strong>
+                <div class="task-header">
 
-    <br>
+                    <input
+                        style="width:25px"
+                        type="checkbox"
+                        ${goal.completed ? 'checked' : ''}
+                        onchange="
+                        toggleComplete(
+                            '${goal.id}',
+                            ${goal.completed}
+                        )
+                        ">
 
-    ${goal.category || ""}
+                    <button
+                        class="delete-btn"
+                        onclick="
+                        deleteGoal(
+                            '${goal.id}'
+                        )">
+                        Delete
+                    </button>
 
-    <br>
+                </div>
 
-    📅 ${goal.dueDate || ""}
+                <div class="task-title">
+                    ${goal.title}
+                </div>
 
-    <br><br>
+                <div class="category">
+                    ${goal.category || ''}
+                </div>
 
-    <button onclick="
-        deleteGoal('${doc.id}')
-    ">
-        Delete
-    </button>
+                <div class="due-date">
+                    📅 ${goal.dueDate || 'No due date'}
+                </div>
 
-</div>
-`;
-    });
+            </div>
+            `;
+        });
+
+        document.getElementById("stats").innerHTML =
+        `
+        Total Tasks: ${total}
+        |
+        Completed: ${completedCount}
+        |
+        Remaining: ${total - completedCount}
+        `;
+
+    }catch(error){
+
+        console.error(error);
+    }
 }
 
 loadGoals();
-window.deleteGoal = async function(id){
-
-    await deleteDoc(
-        doc(db, "goals", id)
-    );
-
-    loadGoals();
-};
-window.toggleComplete = async function(id,currentStatus){
-
-    await updateDoc(
-        doc(db, "goals", id),
-        {
-            completed: !currentStatus
-        }
-    );
-
-    loadGoals();
-};
-    
 
 </script>
 

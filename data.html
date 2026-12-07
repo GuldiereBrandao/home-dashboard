@@ -38,7 +38,9 @@
             margin-top:10px;
             border-radius:10px;
         }
-
+        .completed{
+    opacity:0.5;
+}
     </style>
 </head>
 
@@ -72,7 +74,10 @@ import {
     getFirestore,
     collection,
     addDoc,
-    getDocs
+    getDocs,
+    deleteDoc,
+    doc,
+    updateDoc
 }
 from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
@@ -129,23 +134,66 @@ async function loadGoals(){
 
     snapshot.forEach(doc=>{
 
-        records.innerHTML += `
-            <div class="record">
-                <strong>${doc.data().title}</strong>
+        const goal = doc.data();
 
-                <br>
-                
-                ${doc.data().category}
-                
-                <br>
-                
-                📅 ${doc.data().dueDate}
-            </div>
-        `;
+records.innerHTML += `
+<div class="record ${goal.completed ? 'completed' : ''}">
+
+    <input
+        type="checkbox"
+        ${goal.completed ? "checked" : ""}
+        onchange="
+        toggleComplete(
+            '${doc.id}',
+            ${goal.completed}
+        )">
+
+    <strong>
+        ${goal.title}
+    </strong>
+
+    <br>
+
+    ${goal.category || ""}
+
+    <br>
+
+    📅 ${goal.dueDate || ""}
+
+    <br><br>
+
+    <button onclick="
+        deleteGoal('${doc.id}')
+    ">
+        Delete
+    </button>
+
+</div>
+`;
     });
 }
 
 loadGoals();
+window.deleteGoal = async function(id){
+
+    await deleteDoc(
+        doc(db, "goals", id)
+    );
+
+    loadGoals();
+};
+window.toggleComplete = async function(id,currentStatus){
+
+    await updateDoc(
+        doc(db, "goals", id),
+        {
+            completed: !currentStatus
+        }
+    );
+
+    loadGoals();
+};
+    
 
 </script>
 

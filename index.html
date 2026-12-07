@@ -86,17 +86,19 @@ body{
         <div id="date"></div>
     </div>
 
-<div class="card">
-    <div class="title">Weather</div>
+    <div class="card">
+        <div class="title">Weather</div>
 
-    <div id="weatherTemp" class="weather-temp">
-        Loading...
-    </div>
+        <div class="weather-temp">
+            8°
+        </div>
 
-    <div id="weatherDesc" class="weather-desc">
-        Copenhagen
+        <div class="weather-desc">
+            Copenhagen
+            <br>
+            Cloudy
+        </div>
     </div>
-</div>
 
     <div class="card">
 
@@ -115,3 +117,124 @@ body{
 
         <div class="title">
             Goals
+        </div>
+
+        <div class="travel">
+
+            🏃 Run Twice This Week
+
+            <br><br>
+
+            🇧🇷 Brazil Trip
+
+            <br><br>
+
+            💪 Gym 3x Week
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function updateClock(){
+
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString(
+            "en-GB",
+            {
+                hour:'2-digit',
+                minute:'2-digit'
+            }
+        );
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString(
+            "en-GB",
+            {
+                weekday:'long',
+                day:'numeric',
+                month:'long'
+            }
+        );
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+const photos = [
+
+'https://images.unsplash.com/photo-1469854523086-cc02fe5d880',
+'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee',
+'https://images.unsplash.com/photo-1488646953014-85cb44e25828'
+
+];
+
+let index = 0;
+
+setInterval(()=>{
+
+index++;
+
+if(index >= photos.length){
+index = 0;
+}
+
+document.getElementById("slideshow").src =
+photos[index];
+
+},10000);
+
+    async function loadWeather() {
+
+    try {
+
+        const apiKey = "d29b2f6ea410028a7de625633e6283e6";
+
+        const url =
+          `https://api.openweathermap.org/data/2.5/weather?q=Copenhagen,DK&units=metric&appid=${apiKey}`;
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        document.getElementById("weatherTemp").textContent =
+            Math.round(data.main.temp) + "°";
+
+        const icon =
+        data.weather[0].icon;
+        
+        document.getElementById("weatherDesc").innerHTML =
+        `
+        <img
+        src="https://openweathermap.org/img/wn/${icon}@2x.png">
+        <br>
+        ${data.weather[0].description}
+        `;
+    }
+    catch(error){
+
+        document.getElementById("weatherTemp").textContent =
+            "--°";
+
+        document.getElementById("weatherDesc").textContent =
+            "Weather unavailable";
+
+        console.error(error);
+    }
+}
+
+loadWeather();
+
+setInterval(
+    loadWeather,
+    10 * 60 * 1000
+);
+</script>
+
+</body>
+</html>

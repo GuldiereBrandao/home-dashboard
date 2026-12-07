@@ -4,65 +4,116 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Home Dashboard</title>
+<title>Brando Dashboard</title>
 
 <style>
 
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
-    background:#111;
+    background:#111827;
     color:white;
     font-family:Arial, sans-serif;
-
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-
     height:100vh;
 }
 
+.dashboard{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr 1fr;
+    gap:20px;
+    padding:20px;
+    height:100vh;
+}
+
+.card{
+    background:#1f2937;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.3);
+}
+
+.title{
+    font-size:24px;
+    color:#9ca3af;
+    margin-bottom:15px;
+}
+
 #clock{
-    font-size:120px;
+    font-size:90px;
     font-weight:bold;
 }
 
 #date{
-    font-size:32px;
+    font-size:28px;
     margin-top:10px;
-    color:#cccccc;
+}
+
+.weather-temp{
+    font-size:80px;
+    font-weight:bold;
+}
+
+.weather-desc{
+    font-size:28px;
+}
+
+.photo{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:15px;
+}
+
+.travel{
+    font-size:32px;
+    line-height:1.6;
 }
 
 </style>
-
 </head>
 
 <body>
 
-<div id="clock"></div>
-<div id="date"></div>
+<div class="dashboard">
 
-<script>
+    <div class="card">
+        <div class="title">Time</div>
+        <div id="clock"></div>
+        <div id="date"></div>
+    </div>
 
-function updateClock(){
+    <div class="card">
+        <div class="title">Weather</div>
 
-    const now = new Date();
+        <div class="weather-temp">
+            8°
+        </div>
 
-    document.getElementById("clock").innerHTML =
-        now.toLocaleTimeString("en-GB",{
-            hour:'2-digit',
-            minute:'2-digit'
-        });
+        <div class="weather-desc">
+            Copenhagen
+            <br>
+            Cloudy
+        </div>
+    </div>
 
-    document.getElementById("date").innerHTML =
-        now.toDateString();
-}
+    <div class="card">
 
-setInterval(updateClock,1000);
+        <div class="title">
+            Travel Memory
+        </div>
 
-updateClock();
+        <img
+        class="photo"
+        id="slideshow"
+        src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e">
 
-</script>
+    </div>
 
-</body>
-</html>
+    <div class="card">
+
+        <div class="title">
+            Goals

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Home Dashboard</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#111;
+    color:white;
+    font-family:Arial, sans-serif;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    height:100vh;
+}
+
+#clock{
+    font-size:120px;
+    font-weight:bold;
+}
+
+#date{
+    font-size:32px;
+    margin-top:10px;
+    color:#cccccc;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="clock"></div>
+<div id="date"></div>
+
+<script>
+
+function updateClock(){
+
+    const now = new Date();
+
+    document.getElementById("clock").innerHTML =
+        now.toLocaleTimeString("en-GB",{
+            hour:'2-digit',
+            minute:'2-digit'
+        });
+
+    document.getElementById("date").innerHTML =
+        now.toDateString();
+}
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+</script>
+
+</body>
+</html>

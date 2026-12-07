@@ -82,6 +82,18 @@ body {
     height: 80px;
 }
 
+.forecast-day {
+    display:flex;
+    justify-content:space-between;
+    margin:8px 0;
+    font-size:18px;
+}
+
+.forecast-day img {
+    width:30px;
+    vertical-align:middle;
+}
+
 </style>
 </head>
 
@@ -95,17 +107,21 @@ body {
         <div id="date"></div>
     </div>
 
-    <div class="card">
-        <div class="title">Weather</div>
+<div class="card">
+    <div class="title">Weather</div>
 
-        <div id="weatherTemp" class="weather-temp">
-            Loading...
-        </div>
-
-        <div id="weatherDesc" class="weather-desc">
-            Loading weather...
-        </div>
+    <div id="weatherTemp" class="weather-temp">
+        Loading...
     </div>
+
+    <div id="weatherDesc" class="weather-desc">
+        Loading weather...
+    </div>
+
+    <hr style="margin:15px 0; border-color:#374151;">
+
+    <div id="forecast"></div>
+</div>
 
     <div class="card">
         <div class="title">Travel Memory</div>
@@ -222,6 +238,9 @@ async function loadWeather() {
         `;
 
     }
+
+    
+    
     catch(error) {
 
         console.error(error);
@@ -234,10 +253,78 @@ async function loadWeather() {
     }
 }
 
+
+    async function loadForecast() {
+
+    try {
+
+        const apiKey = "d29b2f6ea410028a7de625633e6283e6";
+
+        const url =
+            `https://api.openweathermap.org/data/2.5/forecast?q=Copenhagen,DK&units=metric&appid=${apiKey}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        let html = "";
+
+        const dailyForecasts = [
+            data.list[7],
+            data.list[15],
+            data.list[23]
+        ];
+
+        dailyForecasts.forEach(day => {
+
+            const date = new Date(day.dt * 1000);
+
+            const weekday =
+                date.toLocaleDateString(
+                    "en-GB",
+                    { weekday: "short" }
+                );
+
+            const temp =
+                Math.round(day.main.temp);
+
+            const icon =
+                day.weather[0].icon;
+
+            html += `
+                <div class="forecast-day">
+                    <span>${weekday}</span>
+                    <span>
+                        <img src="https://openweathermap.org/img/wn/${icon}.png">
+                        ${temp}°
+                    </span>
+                </div>
+            `;
+        });
+
+        document.getElementById("forecast").innerHTML =
+            html;
+
+    }
+    catch(error) {
+
+        console.error(error);
+
+        document.getElementById("forecast").innerHTML =
+            "Forecast unavailable";
+    }
+}
+
 loadWeather();
+
+loadForecast();
 
 setInterval(
     loadWeather,
+    600000
+);
+
+setInterval(
+    loadForecast,
     600000
 );
 

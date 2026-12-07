@@ -1,21 +1,137 @@
 <!DOCTYPE html>
 <html>
+
 <head>
+    <title>Dashboard Data</title>
 
-<title>Firebase Test</title>
+    <style>
 
+        body{
+            font-family:Arial,sans-serif;
+            max-width:800px;
+            margin:auto;
+            padding:30px;
+            background:#111827;
+            color:white;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-bottom:10px;
+            border-radius:8px;
+            border:none;
+        }
+
+        button{
+            padding:12px 20px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            background:#2563eb;
+            color:white;
+        }
+
+        .record{
+            background:#1f2937;
+            padding:15px;
+            margin-top:10px;
+            border-radius:10px;
+        }
+
+    </style>
 </head>
+
 <body>
 
 <h1>Firebase Test</h1>
 
-<input id="title" placeholder="Goal">
+<input
+    id="title"
+    placeholder="Goal title">
 
-<button onclick="saveData()">
-Save
+<button onclick="saveGoal()">
+    Save Goal
 </button>
 
-<ul id="list"></ul>
+<h2>Saved Goals</h2>
+
+<div id="records"></div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDGOv91FxeVVulEa_R8p4_evY1N4h7DQqQ",
+  authDomain: "gob-test-c4f3c.firebaseapp.com",
+  projectId: "gob-test-c4f3c",
+  storageBucket: "gob-test-c4f3c.firebasestorage.app",
+  messagingSenderId: "191677461526",
+  appId: "1:191677461526:web:e48390ed83037260ae7137",
+  measurementId: "G-Y7DJH9DNMD"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+window.saveGoal = async function(){
+
+    const title =
+        document.getElementById('title').value;
+
+    if(!title){
+        return;
+    }
+
+    await addDoc(
+        collection(db,"goals"),
+        {
+            title:title,
+            created:new Date()
+        }
+    );
+
+    document.getElementById('title').value='';
+
+    loadGoals();
+};
+
+async function loadGoals(){
+
+    const records =
+        document.getElementById('records');
+
+    records.innerHTML='';
+
+    const snapshot =
+        await getDocs(
+            collection(db,"goals")
+        );
+
+    snapshot.forEach(doc=>{
+
+        records.innerHTML += `
+            <div class="record">
+                ${doc.data().title}
+            </div>
+        `;
+    });
+}
+
+loadGoals();
+
+</script>
 
 </body>
 </html>

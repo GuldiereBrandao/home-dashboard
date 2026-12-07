@@ -95,7 +95,26 @@ button{
 </style>
 
 </head>
+<div style="
+padding:15px;
+text-align:right;
+background:#1f2937;
+">
 
+    <span id="userInfo">
+        Not signed in
+    </span>
+
+    <button id="loginBtn">
+        Sign In
+    </button>
+
+    <button id="logoutBtn"
+            style="display:none;">
+        Sign Out
+    </button>
+
+</div>
 <body>
 
 <h1>📋 Brando Task Manager</h1>
@@ -133,7 +152,14 @@ button{
 <script type="module">
 
 import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged,
+    signOut
+}
+from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
 
 import {
     getFirestore,
@@ -160,7 +186,101 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
+const provider =
+    new GoogleAuthProvider();
 
+document
+.getElementById('loginBtn')
+.addEventListener(
+    'click',
+    async()=>{
+
+        try{
+
+            await signInWithPopup(
+                auth,
+                provider
+            );
+
+        }
+        catch(error){
+
+            console.error(error);
+
+        }
+    }
+);
+
+document
+.getElementById('logoutBtn')
+.addEventListener(
+    'click',
+    ()=>{
+
+        signOut(auth);
+
+    }
+);
+onAuthStateChanged(
+    auth,
+    async(user)=>{
+
+        if(user){
+
+            document
+            .getElementById(
+                "userInfo"
+            )
+            .innerHTML =
+            `
+            👤 ${user.displayName}
+            `;
+
+            document
+            .getElementById(
+                "loginBtn"
+            )
+            .style.display =
+            "none";
+
+            document
+            .getElementById(
+                "logoutBtn"
+            )
+            .style.display =
+            "inline-block";
+
+            loadTasks?.();
+            loadGoals?.();
+
+        }
+        else{
+
+            document
+            .getElementById(
+                "userInfo"
+            )
+            .innerHTML =
+            "Not signed in";
+
+            document
+            .getElementById(
+                "loginBtn"
+            )
+            .style.display =
+            "inline-block";
+
+            document
+            .getElementById(
+                "logoutBtn"
+            )
+            .style.display =
+            "none";
+        }
+
+    }
+);
 window.saveGoal = async function(){
 
     try{

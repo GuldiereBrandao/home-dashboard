@@ -189,8 +189,7 @@ async function loadWeather() {
 
         const apiKey = "d29b2f6ea410028a7de625633e6283e6";
 
-        const url =
-            `https://api.openweathermap.org/data/2.5/weather?q=Copenhagen,DK&units=metric&appid=${apiKey}`;
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=Copenhagen,DK&units=metric&appid=${apiKey}`;
 
         const response = await fetch(url);
 
@@ -209,15 +208,15 @@ async function loadWeather() {
             temp + "°";
 
         document.getElementById("weatherDesc").innerHTML =
-            `
-            <img
-                class="weather-icon"
-                src="https://openweathermap.org/img/wn/${icon}@2x.png">
-            <br>
-            Copenhagen
-            <br>
-            ${description}
-            `;
+        `
+        <img
+            class="weather-icon"
+            src="https://openweathermap.org/img/wn/${icon}@2x.png">
+        <br>
+        Copenhagen
+        <br>
+        ${description}
+        `;
 
     }
     catch(error) {

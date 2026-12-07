@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,69 +8,75 @@
 
 <style>
 
-*{
-    box-sizing:border-box;
+* {
+    box-sizing: border-box;
 }
 
-body{
-    margin:0;
-    background:#111827;
-    color:white;
-    font-family:Arial, sans-serif;
-    height:100vh;
+body {
+    margin: 0;
+    background: #111827;
+    color: white;
+    font-family: Arial, sans-serif;
+    height: 100vh;
 }
 
-.dashboard{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    grid-template-rows:1fr 1fr;
-    gap:20px;
-    padding:20px;
-    height:100vh;
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+    height: 100vh;
 }
 
-.card{
-    background:#1f2937;
-    border-radius:20px;
-    padding:25px;
-    box-shadow:0 4px 10px rgba(0,0,0,0.3);
+.card {
+    background: #1f2937;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    overflow: hidden;
 }
 
-.title{
-    font-size:24px;
-    color:#9ca3af;
-    margin-bottom:15px;
+.title {
+    font-size: 24px;
+    color: #9ca3af;
+    margin-bottom: 15px;
 }
 
-#clock{
-    font-size:90px;
-    font-weight:bold;
+#clock {
+    font-size: 90px;
+    font-weight: bold;
 }
 
-#date{
-    font-size:28px;
-    margin-top:10px;
+#date {
+    font-size: 28px;
+    margin-top: 10px;
 }
 
-.weather-temp{
-    font-size:80px;
-    font-weight:bold;
+.weather-temp {
+    font-size: 80px;
+    font-weight: bold;
 }
 
-.weather-desc{
-    font-size:28px;
+.weather-desc {
+    font-size: 24px;
 }
 
-.photo{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    border-radius:15px;
+.photo {
+    width: 100%;
+    height: calc(100% - 50px);
+    object-fit: cover;
+    border-radius: 15px;
 }
 
-.travel{
-    font-size:32px;
-    line-height:1.6;
+.travel {
+    font-size: 28px;
+    line-height: 1.8;
+}
+
+.weather-icon {
+    width: 80px;
+    height: 80px;
 }
 
 </style>
@@ -89,142 +95,140 @@ body{
     <div class="card">
         <div class="title">Weather</div>
 
-        <div class="weather-temp">
-            8°
+        <div id="weatherTemp" class="weather-temp">
+            Loading...
         </div>
 
-        <div class="weather-desc">
-            Copenhagen
-            <br>
-            Cloudy
+        <div id="weatherDesc" class="weather-desc">
+            Loading weather...
         </div>
     </div>
 
     <div class="card">
-
-        <div class="title">
-            Travel Memory
-        </div>
+        <div class="title">Travel Memory</div>
 
         <img
-        class="photo"
-        id="slideshow"
-        src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e">
-
+            id="slideshow"
+            class="photo"
+            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200">
     </div>
 
     <div class="card">
-
-        <div class="title">
-            Goals
-        </div>
+        <div class="title">Goals</div>
 
         <div class="travel">
-
             🏃 Run Twice This Week
-
             <br><br>
 
-            🇧🇷 Brazil Trip
-
+            💪 Gym 3x This Week
             <br><br>
 
-            💪 Gym 3x Week
+            🇧🇷 Brazil Adventure
+            <br><br>
 
+            📸 Add Personal Photos
         </div>
-
     </div>
 
 </div>
 
 <script>
 
-function updateClock(){
+// CLOCK
+
+function updateClock() {
 
     const now = new Date();
 
     document.getElementById("clock").textContent =
-        now.toLocaleTimeString(
-            "en-GB",
-            {
-                hour:'2-digit',
-                minute:'2-digit'
-            }
-        );
+        now.toLocaleTimeString("en-GB", {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
 
     document.getElementById("date").textContent =
-        now.toLocaleDateString(
-            "en-GB",
-            {
-                weekday:'long',
-                day:'numeric',
-                month:'long'
-            }
-        );
+        now.toLocaleDateString("en-GB", {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+        });
 }
 
-setInterval(updateClock,1000);
 updateClock();
+setInterval(updateClock, 1000);
+
+// PHOTO SLIDESHOW
 
 const photos = [
-
-'https://images.unsplash.com/photo-1469854523086-cc02fe5d880',
-'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee',
-'https://images.unsplash.com/photo-1488646953014-85cb44e25828'
-
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200",
+    "https://images.unsplash.com/photo-1469854523086-cc02fe5d880?w=1200",
+    "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200"
 ];
 
-let index = 0;
+let photoIndex = 0;
 
-setInterval(()=>{
+setInterval(() => {
 
-index++;
+    photoIndex++;
 
-if(index >= photos.length){
-index = 0;
-}
+    if (photoIndex >= photos.length) {
+        photoIndex = 0;
+    }
 
-document.getElementById("slideshow").src =
-photos[index];
+    document.getElementById("slideshow").src =
+        photos[photoIndex];
 
-},10000);
+}, 10000);
 
-    async function loadWeather() {
+// WEATHER
+
+async function loadWeather() {
 
     try {
 
         const apiKey = "d29b2f6ea410028a7de625633e6283e6";
 
         const url =
-          `https://api.openweathermap.org/data/2.5/weather?q=Copenhagen,DK&units=metric&appid=${apiKey}`;
+            `https://api.openweathermap.org/data/2.5/weather?q=Copenhagen,DK&units=metric&appid=${apiKey}`;
 
         const response = await fetch(url);
 
         const data = await response.json();
 
-        document.getElementById("weatherTemp").textContent =
-            Math.round(data.main.temp) + "°";
+        const temp =
+            Math.round(data.main.temp);
+
+        const description =
+            data.weather[0].description;
 
         const icon =
-        data.weather[0].icon;
-        
+            data.weather[0].icon;
+
+        document.getElementById("weatherTemp").textContent =
+            temp + "°";
+
         document.getElementById("weatherDesc").innerHTML =
-        `
-        <img
-        src="https://openweathermap.org/img/wn/${icon}@2x.png">
-        <br>
-        ${data.weather[0].description}
-        `;
+            `
+            <img
+                class="weather-icon"
+                src="https://openweathermap.org/img/wn/${icon}@2x.png">
+            <br>
+            Copenhagen
+            <br>
+            ${description}
+            `;
+
     }
-    catch(error){
+    catch(error) {
+
+        console.error(error);
 
         document.getElementById("weatherTemp").textContent =
             "--°";
 
         document.getElementById("weatherDesc").textContent =
-            "Weather unavailable";
-
-        console.error(error);
+            "Unable to load weather";
     }
 }
 
@@ -232,8 +236,9 @@ loadWeather();
 
 setInterval(
     loadWeather,
-    10 * 60 * 1000
+    600000
 );
+
 </script>
 
 </body>
